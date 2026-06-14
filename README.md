@@ -29,10 +29,38 @@ Your tests must achieve:
 - ✅ At least 80% line coverage
 - ✅ At least 80% branch coverage
 
-We recommend:
+## Running the tests
+
+Just run:
 
 ```bash
-pytest --cov=src --cov-branch
+pytest
+```
 
+Coverage is configured in `pyproject.toml`, so this automatically measures
+line **and** branch coverage and prints a `Missing` column listing any
+uncovered lines/branches:
 
-pytest --cov-report=html writes htmlcov/index.html
+```text
+Name               Stmts   Miss Branch BrPart  Cover   Missing
+--------------------------------------------------------------
+src/lru_cache.py      23      0      8      0   100%
+```
+
+For a browsable, line-by-line view (uncovered lines highlighted in red),
+generate the HTML report and open `htmlcov/index.html`:
+
+```bash
+pytest --cov-report=html
+```
+
+## Continuous integration
+
+Every push and pull request runs the test suite via GitHub Actions
+([.github/workflows/tests.yml](.github/workflows/tests.yml)):
+
+- The **Tests** badge above reflects the latest run on `main` (red if any test fails).
+- The **Coverage** badge is regenerated from the measured coverage on each
+  successful push to `main`.
+- On **pull requests**, a bot posts a comment with the coverage table
+  (including which lines are missing) and the pass/fail summary.
