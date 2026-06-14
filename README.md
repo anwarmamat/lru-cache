@@ -33,3 +33,6 @@ We recommend:
 
 ```bash
 pytest --cov=src --cov-branch
+
+
+pytest --cov-report=html writes htmlcov/index.html

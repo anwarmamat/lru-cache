@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   test:
@@ -27,7 +28,18 @@ jobs:
           pip install pytest pytest-cov genbadge[coverage]
 
       - name: Run tests with coverage
-        run: pytest --cov=src --cov-branch --cov-report=xml --cov-report=term
+        run: |
+          set -o pipefail
+          pytest --cov=src --cov-branch \
+            --cov-report=xml --cov-report=term-missing \
+            --junitxml=pytest.xml | tee pytest-coverage.txt
+
+      - name: Coverage comment on PR
+        if: ${{ always() && github.event_name == 'pull_request' }}
+        uses: MishaKav/pytest-coverage-comment@main
+        with:
+          pytest-coverage-path: ./pytest-coverage.txt
+          junitxml-path: ./pytest.xml
 
       - name: Generate coverage badge
         if: github.ref == 'refs/heads/main'
